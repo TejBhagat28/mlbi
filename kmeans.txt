@@ -1,0 +1,44 @@
+import pandas as pd
+import matplotlib.pyplot as pyplot
+import seaborn as sns
+
+from sklearn.cluster import KMeans
+
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import silhouette_score
+
+df = pd.read_csv("social_media_user_behavior.csv")
+
+label = LabelEncoder()
+
+for col in df.columns:
+    if df[col].dtype=='object':
+        df[col]=label.fit_transform(df[col])
+print(df.head())
+
+
+x = df
+model = KMeans(n_clusters = 3, random_state= 45)
+model.fit(x)
+
+clusters = model.labels_
+df["Cluster"]=clusters
+
+print("\nClustered Dataset:\n")
+print(df.head())
+
+print("\nCluster Centers:\n")
+print(model.cluster_centers_)
+
+ss = silhouette_score(x,clusters)
+print("\nSilhouette Score : ",ss)
+
+plt.figure(figsize=(6,8))
+sns.scatterplot(
+    x = df.iloc[:,0],
+    y= df.iloc[:,1],
+hue = df["Cluster"])
+
+plt.title("KMeans")
+plt.xlabel(df.columns[0])
+plt.ylabel(df.columns[1])

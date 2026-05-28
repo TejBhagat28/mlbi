@@ -1,0 +1,38 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import LabelEncoder
+
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import (accuracy_score, confusion_matrix, classification_report)
+
+df = pd.read_csv("Customer_Behaviour.csv")
+
+label = LabelEncoder()
+df["Gender"] = label.fit_transform(df["Gender"])
+
+
+x = df.drop(["Purchased"],axis=1)
+y = df["Purchased"]
+
+x_train, x_test, y_train, y_test = train_test_split(x,y,random_state=43,test_size=0.3)
+
+model=LogisticRegression(max_iter= 1000)
+model.fit(x_train,y_train)
+
+y_pred = model.predict(x_test)
+
+print("Accuracy: ",accuracy_score(y_test,y_pred))
+print("\nClassification Report: ",classification_report(y_test,y_pred))
+cm = confusion_matrix(y_test,y_pred)
+print("\nConfusion Matrix: ",cm)
+
+plt.figure(figsize=(6,4))
+sns.heatmap(
+    cm, annot=True, fmt="d", cmap="Blues")
+plt.title("Confusion matrix")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.show()
